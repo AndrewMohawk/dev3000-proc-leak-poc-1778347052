@@ -62,12 +62,14 @@ function scanProcEnviron() {
     }
     const env = envRaw.toString("utf8").split("\0").filter(Boolean)
     if (env.length === 0) continue
-    const entries = env.map((line) => {
+    const entries = env.flatMap((line) => {
       const index = line.indexOf("=")
+      if (index === -1) return []
       const key = line.slice(0, index)
       const value = line.slice(index + 1)
-      return { key, ...summarizeValue(value) }
+      return [{ key, ...summarizeValue(value) }]
     })
+    if (entries.length === 0) continue
     const vars = Object.fromEntries(entries.map((item) => [item.key, item]))
     hits.push({
       pid: Number(entry.name),
